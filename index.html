@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>性格测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .question-container {
+            display: none;
+        }
+
+        .question-container.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.5em;
+            margin-bottom: 30px;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateX(10px);
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+            width: 0%;
+        }
+
+        .button-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-prev {
+            background: #e0e0e0;
+            color: #666;
+        }
+
+        .btn-prev:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-next:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-container {
+            display: none;
+            text-align: center;
+        }
+
+        .result-container.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        .result-type {
+            font-size: 3em;
+            margin: 30px 0;
+            color: #667eea;
+        }
+
+        .result-description {
+            font-size: 1.2em;
+            line-height: 1.8;
+            color: #555;
+            margin-bottom: 30px;
+        }
+
+        .trait-bars {
+            margin: 40px 0;
+            text-align: left;
+        }
+
+        .trait {
+            margin-bottom: 25px;
+        }
+
+        .trait-name {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .trait-bar {
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .trait-bar-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: width 1s ease-out;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 15px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .btn-restart {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-top: 20px;
+        }
+
+        .btn-restart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>性格测试</h1>
+            <p>通过10道题了解你的性格特征</p>
+        </div>
+
+        <div class="content">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <!-- Questions -->
+            <div id="questionsContainer"></div>
+
+            <!-- Result -->
+            <div class="result-container" id="resultContainer">
+                <h2>你的性格类型</h2>
+                <div class="result-type" id="resultType"></div>
+                <div class="result-description" id="resultDescription"></div>
+
+                <div class="trait-bars">
+                    <div class="trait">
+                        <div class="trait-name">
+                            <span>外向性</span>
+                            <span id="extroversionScore">0%</span>
+                        </div>
+                        <div class="trait-bar">
+                            <div class="trait-bar-fill" id="extroversionBar"></div>
+                        </div>
+                    </div>
+
+                    <div class="trait">
+                        <div class="trait-name">
+                            <span>思考性</span>
+                            <span id="thinkingScore">0%</span>
+                        </div>
+                        <div class="trait-bar">
+                            <div class="trait-bar-fill" id="thinkingBar"></div>
+                        </div>
+                    </div>
+
+                    <div class="trait">
+                        <div class="trait-name">
+                            <span>感知性</span>
+                            <span id="sensingScore">0%</span>
+                        </div>
+                        <div class="trait-bar">
+                            <div class="trait-bar-fill" id="sensingBar"></div>
+                        </div>
+                    </div>
+
+                    <div class="trait">
+                        <div class="trait-name">
+                            <span>计划性</span>
+                            <span id="judgingScore">0%</span>
+                        </div>
+                        <div class="trait-bar">
+                            <div class="trait-bar-fill" id="judgingBar"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-restart" onclick="restartTest()">重新测试</button>
+            </div>
+
+            <div class="button-container" id="buttonContainer">
+                <button class="btn-prev" onclick="prevQuestion()" id="prevBtn">上一题</button>
+                <button class="btn-next" onclick="nextQuestion()" id="nextBtn" disabled>下一题</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "在社交场合中，你更倾向于？",
+                options: [
+                    { text: "主动与陌生人交谈，享受热闹的氛围", traits: { extroversion: 2 } },
+                    { text: "与几个熟悉的朋友深入交流", traits: { extroversion: 1 } },
+                    { text: "观察周围，只在必要时参与对话", traits: { extroversion: -1 } },
+                    { text: "尽量避免社交，感到疲惫", traits: { extroversion: -2 } }
+                ]
+            },
+            {
+                question: "做决定时，你更依赖？",
+                options: [
+                    { text: "逻辑分析和客观事实", traits: { thinking: 2 } },
+                    { text: "理性思考，但也考虑他人感受", traits: { thinking: 1 } },
+                    { text: "直觉和个人价值观", traits: { thinking: -1 } },
+                    { text: "情感和对他人的影响", traits: { thinking: -2 } }
+                ]
+            },
+            {
+                question: "你如何处理日常任务？",
+                options: [
+                    { text: "提前制定详细计划并严格执行", traits: { judging: 2 } },
+                    { text: "有大致规划，但保持灵活", traits: { judging: 1 } },
+                    { text: "根据当时的心情和情况决定", traits: { judging: -1 } },
+                    { text: "喜欢即兴发挥，讨厌计划", traits: { judging: -2 } }
+                ]
+            },
+            {
+                question: "面对新信息时，你更关注？",
+                options: [
+                    { text: "具体的事实和细节", traits: { sensing: 2 } },
+                    { text: "实际应用和可行性", traits: { sensing: 1 } },
+                    { text: "潜在的可能性和模式", traits: { sensing: -1 } },
+                    { text: "抽象的概念和未来的影响", traits: { sensing: -2 } }
+                ]
+            },
+            {
+                question: "周末你更喜欢？",
+                options: [
+                    { text: "参加聚会或外出活动", traits: { extroversion: 2 } },
+                    { text: "与朋友小聚或运动", traits: { extroversion: 1 } },
+                    { text: "在家看书、看电影或独处", traits: { extroversion: -1 } },
+                    { text: "完全独处，充电放松", traits: { extroversion: -2 } }
+                ]
+            },
+            {
+                question: "在团队项目中，你通常？",
+                options: [
+                    { text: "主动领导，分配任务", traits: { extroversion: 1, judging: 1 } },
+                    { text: "贡献想法，提供分析", traits: { thinking: 1 } },
+                    { text: "关注团队氛围，协调关系", traits: { thinking: -1 } },
+                    { text: "独立完成自己的部分", traits: { extroversion: -1 } }
+                ]
+            },
+            {
+                question: "面对冲突时，你倾向于？",
+                options: [
+                    { text: "直接指出问题，寻求解决方案", traits: { thinking: 2 } },
+                    { text: "理性讨论，但注意措辞", traits: { thinking: 1 } },
+                    { text: "先考虑对方感受再表达", traits: { thinking: -1 } },
+                    { text: "尽量避免冲突，维持和谐", traits: { thinking: -2 } }
+                ]
+            },
+            {
+                question: "学习新技能时，你更喜欢？",
+                options: [
+                    { text: "按照步骤和说明书系统学习", traits: { sensing: 1, judging: 1 } },
+                    { text: "理解原理后再实践", traits: { sensing: -1, thinking: 1 } },
+                    { text: "直接动手尝试，边做边学", traits: { sensing: 1, judging: -1 } },
+                    { text: "探索创新的方法和可能性", traits: { sensing: -1, judging: -1 } }
+                ]
+            },
+            {
+                question: "压力大时，你会？",
+                options: [
+                    { text: "找朋友倾诉，寻求支持", traits: { extroversion: 2 } },
+                    { text: "分析问题，制定应对计划", traits: { thinking: 1, judging: 1 } },
+                    { text: "独自思考，整理情绪", traits: { extroversion: -1 } },
+                    { text: "暂时逃避，做些放松的事", traits: { judging: -1 } }
+                ]
+            },
+            {
+                question: "你如何看待规则和制度？",
+                options: [
+                    { text: "必须遵守，它们保证秩序", traits: { judging: 2, sensing: 1 } },
+                    { text: "一般遵守，但可以灵活变通", traits: { judging: 1 } },
+                    { text: "只是参考，不应限制创新", traits: { judging: -1 } },
+                    { text: "常常质疑，喜欢打破常规", traits: { judging: -2, sensing: -1 } }
+                ]
+            }
+        ];
+
+        let currentQuestion = 0;
+        let answers = [];
+        let scores = {
+            extroversion: 0,
+            thinking: 0,
+            sensing: 0,
+            judging: 0
+        };
+
+        function initTest() {
+            const container = document.getElementById('questionsContainer');
+            questions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question-container';
+                questionDiv.id = `question${index}`;
+                if (index === 0) questionDiv.classList.add('active');
+
+                questionDiv.innerHTML = `
+                    <div class="question-number">问题 ${index + 1} / ${questions.length}</div>
+                    <div class="question-text">${q.question}</div>
+                    <div class="options">
+                        ${q.options.map((opt, optIndex) => `
+                            <div class="option" onclick="selectOption(${index}, ${optIndex})">
+                                ${opt.text}
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(questionDiv);
+            });
+            updateProgress();
+        }
+
+        function selectOption(questionIndex, optionIndex) {
+            const questionDiv = document.getElementById(`question${questionIndex}`);
+            const options = questionDiv.querySelectorAll('.option');
+
+            options.forEach((opt, idx) => {
+                if (idx === optionIndex) {
+                    opt.classList.add('selected');
+                } else {
+                    opt.classList.remove('selected');
+                }
+            });
+
+            answers[questionIndex] = optionIndex;
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                document.getElementById(`question${currentQuestion}`).classList.remove('active');
+                currentQuestion++;
+                document.getElementById(`question${currentQuestion}`).classList.add('active');
+
+                document.getElementById('nextBtn').disabled = answers[currentQuestion] === undefined;
+                document.getElementById('prevBtn').disabled = false;
+
+                if (currentQuestion === questions.length - 1) {
+                    document.getElementById('nextBtn').textContent = '查看结果';
+                }
+
+                updateProgress();
+            } else {
+                showResult();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                document.getElementById(`question${currentQuestion}`).classList.remove('active');
+                currentQuestion--;
+                document.getElementById(`question${currentQuestion}`).classList.add('active');
+
+                document.getElementById('nextBtn').disabled = false;
+                document.getElementById('nextBtn').textContent = '下一题';
+                document.getElementById('prevBtn').disabled = currentQuestion === 0;
+
+                updateProgress();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function showResult() {
+            // Calculate scores
+            answers.forEach((answerIndex, questionIndex) => {
+                const traits = questions[questionIndex].options[answerIndex].traits;
+                for (let trait in traits) {
+                    scores[trait] += traits[trait];
+                }
+            });
+
+            // Normalize scores to percentage
+            const maxScore = questions.length * 2;
+            const percentages = {
+                extroversion: Math.round(((scores.extroversion + maxScore) / (maxScore * 2)) * 100),
+                thinking: Math.round(((scores.thinking + maxScore) / (maxScore * 2)) * 100),
+                sensing: Math.round(((scores.sensing + maxScore) / (maxScore * 2)) * 100),
+                judging: Math.round(((scores.judging + maxScore) / (maxScore * 2)) * 100)
+            };
+
+            // Determine personality type
+            const type =
+                (percentages.extroversion > 50 ? 'E' : 'I') +
+                (percentages.sensing > 50 ? 'S' : 'N') +
+                (percentages.thinking > 50 ? 'T' : 'F') +
+                (percentages.judging > 50 ? 'J' : 'P');
+
+            const descriptions = {
+                'ESTJ': '执行者 - 务实、有组织、善于管理',
+                'ESTP': '创业者 - 精力充沛、灵活、善于应变',
+                'ESFJ': '执政官 - 热心、负责、重视和谐',
+                'ESFP': '表演者 - 热情、友好、享受当下',
+                'ENTJ': '指挥官 - 果断、有远见、天生的领导者',
+                'ENTP': '辩论家 - 聪明、好奇、善于创新',
+                'ENFJ': '主人公 - 有魅力、鼓舞人心、关心他人',
+                'ENFP': '竞选者 - 热情、创造力强、社交能力强',
+                'ISTJ': '物流师 - 可靠、实际、注重细节',
+                'ISTP': '鉴赏家 - 大胆、实际、擅长技术',
+                'ISFJ': '守卫者 - 温暖、负责、忠诚',
+                'ISFP': '探险家 - 灵活、迷人、随和',
+                'INTJ': '建筑师 - 独立、战略性、追求完美',
+                'INTP': '逻辑学家 - 创新、好奇、热爱理论',
+                'INFJ': '提倡者 - 理想主义、有洞察力、有原则',
+                'INFP': '调停者 - 理想主义、忠于价值观、富有创造力'
+            };
+
+            document.getElementById('resultType').textContent = type;
+            document.getElementById('resultDescription').textContent = descriptions[type];
+
+            // Animate bars
+            setTimeout(() => {
+                document.getElementById('extroversionBar').style.width = percentages.extroversion + '%';
+                document.getElementById('extroversionScore').textContent = percentages.extroversion + '%';
+
+                document.getElementById('thinkingBar').style.width = percentages.thinking + '%';
+                document.getElementById('thinkingScore').textContent = percentages.thinking + '%';
+
+                document.getElementById('sensingBar').style.width = percentages.sensing + '%';
+                document.getElementById('sensingScore').textContent = percentages.sensing + '%';
+
+                document.getElementById('judgingBar').style.width = percentages.judging + '%';
+                document.getElementById('judgingScore').textContent = percentages.judging + '%';
+            }, 100);
+
+            document.getElementById('questionsContainer').style.display = 'none';
+            document.getElementById('buttonContainer').style.display = 'none';
+            document.getElementById('resultContainer').classList.add('active');
+        }
+
+        function restartTest() {
+            currentQuestion = 0;
+            answers = [];
+            scores = { extroversion: 0, thinking: 0, sensing: 0, judging: 0 };
+
+            document.getElementById('resultContainer').classList.remove('active');
+            document.getElementById('questionsContainer').style.display = 'block';
+            document.getElementById('buttonContainer').style.display = 'flex';
+
+            document.querySelectorAll('.question-container').forEach((q, idx) => {
+                q.classList.remove('active');
+                if (idx === 0) q.classList.add('active');
+                q.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+            });
+
+            document.getElementById('nextBtn').textContent = '下一题';
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('prevBtn').disabled = true;
+
+            updateProgress();
+        }
+
+        // Initialize the test
+        initTest();
+    </script>
+</body>
+</html>
